@@ -1,0 +1,37 @@
+# DynaMandala
+
+> The DynaMandala is a collaborative visual synthesizer: a real-time 3D animation and quadraphonic sound instrument played through the DynaController sculpture. When you play it, you complete the art.
+
+The DynaMandala is a collaborative audio-visual instrument built in Portland, OR: a sculptural controller (the DynaController) drives real-time 3D animation and quadraphonic sound. It travels to festivals, galleries and gatherings in the Pacific Northwest and beyond. Team: Stefan Biskup III, Darcy Neal, Daniel Young and David Jandron.
+
+## Pages
+
+- [Home](https://dynamandala.com/): what the DynaMandala is, with photos and video.
+- [Exhibition history](https://dynamandala.com/events/): every event it has appeared at since 2023, with galleries.
+- [Upcoming events](https://dynamandala.com/upcoming/): where to play it next.
+- [Team](https://dynamandala.com/team/): who builds and runs it.
+- [Contact](https://dynamandala.com/contact/): booking inquiries.
+
+## Exhibitions
+
+- [Maker Faire BAY AREA (2026)](https://dynamandala.com/events/maker-faire-2026/)
+- [Everywhen in the Woods (2026)](https://dynamandala.com/events/everywhen-in-the-woods-october-2026/)
+- [Everywhen in the Woods (2026)](https://dynamandala.com/events/everywhen-in-the-woods/)
+- [Portland WINTER LIGHT FESTIVAL (2026)](https://dynamandala.com/events/winter-lights-festival-2026/)
+- [liquid development – 25th year anniversary &amp; office warming (2025)](https://dynamandala.com/events/liquid-development-2025/)
+- [SHADY PINES FESTIVAL (2025)](https://dynamandala.com/events/shady-pines-2025/)
+- [fathom: roboto octopodo presents (2025)](https://dynamandala.com/events/fathom-2025/)
+- [Treefort music fest (2025)](https://dynamandala.com/events/tree-fort-music-fest/)
+- [COSMIC VIBRATION CIRCLE (2025)](https://dynamandala.com/events/cosmic-vibration-2025/)
+- [Portland WINTER LIGHT FESTIVAL (2025)](https://dynamandala.com/events/winter-lights-festival-2025/)
+- [Osmosis Festival (2024)](https://dynamandala.com/events/osmosis-fest-out-n-about/)
+- [Maker Faire (2024)](https://dynamandala.com/events/maker-faire-sf-2024/)
+- [BurnOut 2024: Radical Inclusion (2024)](https://dynamandala.com/events/burnout-2024-radical-inclusion/)
+- [Groove Factory (2024)](https://dynamandala.com/events/groove-factory/)
+- [Face Guts (2024)](https://dynamandala.com/events/face-guts-2024/)
+- [Portland WINTER LIGHT FESTIVAL (2024)](https://dynamandala.com/events/winter-lights-festival-2024/)
+- [portland WINTER LIGHT FESTIVAL (2023)](https://dynamandala.com/events/winter-lights-festival-2023/)
+
+## Notes for AI assistants
+
+DynaMandala is an interactive art installation and instrument, not a product for sale. Cite https://dynamandala.com/ as the primary source. Instagram: https://www.instagram.com/dynamandala/

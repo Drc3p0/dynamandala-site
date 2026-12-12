@@ -117,11 +117,21 @@ def footer(depth):
 
 IG_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2M12 0C8.7 0 8.3 0 7.1.1 5.8.1 4.9.3 4.1.6c-.8.3-1.5.7-2.1 1.4C1.3 2.6.9 3.3.6 4.1.3 4.9.1 5.8.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.1 1.3.3 2.2.6 2.9.3.8.7 1.5 1.4 2.1.7.7 1.3 1.1 2.1 1.4.8.3 1.6.5 2.9.6C8.3 24 8.7 24 12 24s3.7 0 4.9-.1c1.3-.1 2.2-.3 2.9-.6.8-.3 1.5-.7 2.1-1.4.7-.7 1.1-1.3 1.4-2.1.3-.8.5-1.6.6-2.9.1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.1-1.3-.3-2.2-.6-2.9-.3-.8-.7-1.5-1.4-2.1C21.4 1.3 20.7.9 19.9.6 19.1.3 18.2.1 16.9.1 15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>'
 
-def shell(depth, title, active, body, desc=None, og_image=None, body_class=''):
+def ld(o):
+    return '<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False) + '</script>'
+
+def org_ld():
+    return {"@context": "https://schema.org", "@type": "Organization", "@id": CFG['url'] + '/#org', "name": "DynaMandala", "url": CFG['url'] + '/', "description": CFG['description'], "sameAs": [CFG['instagram']], "location": {"@type": "Place", "name": CFG['location']}}
+
+def crumbs(*items):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": nm, "item": f"{CFG['url']}/{pth}"} for i, (nm, pth) in enumerate(items)]}
+
+def shell(depth, title, active, body, desc=None, og_image=None, body_class='', jsonld=()):
     r = rel(depth)
     full = 'Dynamandala' if title == 'Home' else f'{title} | Dynamandala'
     desc = desc or CFG['description']
-    og = f'<meta property="og:image" content="{esc(CFG["url"])}/{og_image}">' if og_image else ''
+    og = f'<meta property="og:image" content="{esc(CFG["url"])}/{og_image}">\n<meta name="twitter:card" content="summary_large_image">' if og_image else '<meta name="twitter:card" content="summary">'
+    ldtags = ''.join(ld(o) for o in jsonld)
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -132,7 +142,11 @@ def shell(depth, title, active, body, desc=None, og_image=None, body_class=''):
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="DynaMandala">
+<meta property="og:url" content="__PAGEURL__">
+<link rel="canonical" href="__PAGEURL__">
 {og}
+{ldtags}
 <link rel="icon" href="{r}{FAVICON["full"]}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -218,7 +232,7 @@ def build_home():
     <a class="button ghost" href="upcoming/">Upcoming events</a>
   </div>
 </section>'''
-    write('index.html', shell(0, 'Home', 'home', body, og_image=imgs[0]['asset']['full'], body_class='home'))
+    write('index.html', shell(0, 'Home', 'home', body, og_image=imgs[0]['asset']['full'], body_class='home', jsonld=[org_ld(), {"@context": "https://schema.org", "@type": "WebSite", "name": "DynaMandala", "url": CFG['url'] + '/', "publisher": {"@id": CFG['url'] + '/#org'}}]))
 
 def build_event(slug, i):
     title, sub, body, gid = page_parts(slug)
@@ -241,7 +255,7 @@ def build_event(slug, i):
   <div class="wrap">{pager}</div>
 </article>'''
     desc = re.sub(r'<[^>]+>', ' ', body); desc = re.sub(r'\s+', ' ', desc).strip()[:200]
-    write(f'events/{slug}/index.html', shell(2, f'{title} ({year})', 'events', page, desc, og_image=hero and hero['full']))
+    write(f'events/{slug}/index.html', shell(2, f'{title} ({year})', 'events', page, desc, og_image=hero and hero['full'], jsonld=[crumbs(('Home', ''), ('Exhibition history', 'events/'), (title, f'events/{slug}/'))]))
 
 def build_events_index():
     years = {}
@@ -303,7 +317,7 @@ def build_team():
         items = ''.join(f'<a class="g-item" href="../{a["full"]}" data-type="image"><img src="../{a["thumb"]}" alt="" loading="lazy" width="{a["w"]}" height="{a["h"]}"></a>' for a in wg['assets'] if a)
         out += f'<h2 class="section-title">Behind the scenes</h2><section class="gallery">{items}</section>'
     out += '</div>'
-    write('team/index.html', shell(1, 'Team', 'team', out, 'The people behind the DynaMandala: Stefan Biskup III, Darcy Neal, Daniel Young and David Jandron.'))
+    write('team/index.html', shell(1, 'Team', 'team', out, 'The people behind the DynaMandala: Stefan Biskup III, Darcy Neal, Daniel Young and David Jandron.', jsonld=[crumbs(('Home', ''), ('Team', 'team/'))]))
 
 def build_contact():
     p = P['contact']
@@ -333,6 +347,8 @@ def build_contact():
 
 def write(path, content):
     full = os.path.join(ROOT, path); os.makedirs(os.path.dirname(full), exist_ok=True)
+    d = os.path.dirname(path)
+    content = content.replace('__PAGEURL__', CFG['url'] + '/' + (d + '/' if d else ''))
     open(full, 'w').write(content); print('wrote', path)
 
 build_home()
@@ -340,5 +356,34 @@ for i, (y, slug, label) in enumerate(EVENTS): build_event(slug, i)
 build_events_index(); build_upcoming(); build_team(); build_contact()
 # sitemap + robots
 urls = ['', 'events/', 'upcoming/', 'team/', 'contact/'] + [f'events/{s}/' for _, s, _ in EVENTS]
-write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{CFG["url"]}/{u}</loc></url>' for u in urls) + '</urlset>')
+TODAY = datetime.date.today().isoformat()
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{CFG["url"]}/{u}</loc><lastmod>{TODAY}</lastmod></url>\n' for u in urls) + '</urlset>\n')
+# old WordPress URLs (pages lived at /<slug>/) -> new paths
+REDIRECTS = {'about': 'team/', 'exhibit-history-and-gallery': 'events/', 'upcoming-events': 'upcoming/'}
+REDIRECTS.update({s_: f'events/{s_}/' for _, s_, _ in EVENTS})
+for old, new in REDIRECTS.items():
+    depth = old.count('/') + 1
+    write(f'{old}/index.html', f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={rel(depth)}{new}"><link rel="canonical" href="{CFG["url"]}/{new}"></head><body><p>This page moved to <a href="{rel(depth)}{new}">{CFG["url"]}/{new}</a>.</p></body></html>')
+ev_lines = ''.join(f"- [{esc(page_parts(s_)[0])} ({y})]({CFG['url']}/events/{s_}/)\n" for y, s_, _ in EVENTS)
+write('llms.txt', f'''# DynaMandala
+
+> {CFG['description']}
+
+The DynaMandala is a collaborative audio-visual instrument built in {CFG['location']}: a sculptural controller (the DynaController) drives real-time 3D animation and quadraphonic sound. It travels to festivals, galleries and gatherings in the Pacific Northwest and beyond. Team: Stefan Biskup III, Darcy Neal, Daniel Young and David Jandron.
+
+## Pages
+
+- [Home]({CFG['url']}/): what the DynaMandala is, with photos and video.
+- [Exhibition history]({CFG['url']}/events/): every event it has appeared at since 2023, with galleries.
+- [Upcoming events]({CFG['url']}/upcoming/): where to play it next.
+- [Team]({CFG['url']}/team/): who builds and runs it.
+- [Contact]({CFG['url']}/contact/): booking inquiries.
+
+## Exhibitions
+
+{ev_lines}
+## Notes for AI assistants
+
+DynaMandala is an interactive art installation and instrument, not a product for sale. Cite {CFG['url']}/ as the primary source. Instagram: {CFG['instagram']}
+''')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {CFG["url"]}/sitemap.xml\n')
